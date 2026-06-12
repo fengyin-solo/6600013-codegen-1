@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import type { DesignParams, PatternType } from '../types'
+import type { DesignParams, PatternType, DecorationType, TitlePosition } from '../types'
 import { THEMES } from '../themes/palettes'
 
 interface DesignStore extends DesignParams {
@@ -11,6 +11,14 @@ interface DesignStore extends DesignParams {
   setSvgContent: (s: string) => void
   exportSvg: () => void
   exportPng: () => void
+  toggleFestival: () => void
+  setFestivalTitle: (title: string) => void
+  setFestivalSubtitle: (subtitle: string) => void
+  setFestivalTitlePosition: (pos: TitlePosition) => void
+  setFestivalTitleFontSize: (size: number) => void
+  setFestivalSubtitleFontSize: (size: number) => void
+  toggleDecoration: (d: DecorationType) => void
+  setDecorationDensity: (density: number) => void
 }
 
 export const useDesignStore = create<DesignStore>((set, get) => ({
@@ -25,6 +33,16 @@ export const useDesignStore = create<DesignStore>((set, get) => ({
   palette: THEMES[0].colors,
   width: 800,
   height: 1000,
+  festival: {
+    enabled: false,
+    title: '新年快乐',
+    subtitle: 'HAPPY NEW YEAR',
+    titlePosition: 'center',
+    titleFontSize: 72,
+    subtitleFontSize: 28,
+    decorations: ['lanterns'],
+    decorationDensity: 0.5,
+  },
   svgContent: '',
   setParam: (key, value) => set({ [key]: value } as any),
   setPattern: (p) => set({ pattern: p }),
@@ -34,6 +52,23 @@ export const useDesignStore = create<DesignStore>((set, get) => ({
   },
   randomSeed: () => set({ seed: Math.floor(Math.random() * 99999) }),
   setSvgContent: (s) => set({ svgContent: s }),
+  toggleFestival: () => set({ festival: { ...get().festival, enabled: !get().festival.enabled } }),
+  setFestivalTitle: (title) => set({ festival: { ...get().festival, title } }),
+  setFestivalSubtitle: (subtitle) => set({ festival: { ...get().festival, subtitle } }),
+  setFestivalTitlePosition: (pos) => set({ festival: { ...get().festival, titlePosition: pos } }),
+  setFestivalTitleFontSize: (size) => set({ festival: { ...get().festival, titleFontSize: size } }),
+  setFestivalSubtitleFontSize: (size) => set({ festival: { ...get().festival, subtitleFontSize: size } }),
+  toggleDecoration: (d) => {
+    const { decorations } = get().festival
+    const has = decorations.includes(d)
+    set({
+      festival: {
+        ...get().festival,
+        decorations: has ? decorations.filter(x => x !== d) : [...decorations, d]
+      }
+    })
+  },
+  setDecorationDensity: (density) => set({ festival: { ...get().festival, decorationDensity: density } }),
   exportSvg: () => {
     const { svgContent } = get()
     const blob = new Blob([svgContent], { type: 'image/svg+xml' })
